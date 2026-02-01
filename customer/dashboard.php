@@ -2,26 +2,21 @@
 $page_title = 'Dashboard';
 session_start();
 
-// Simple Auth Check (Hybrid)
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'customer') {
     header('Location: ../auth/login.php');
     exit;
 }
 
-// We still include backend header/navbar to maintain layout consistency for now
-// In a full decoupling, these would be converted to JS components or static HTML includes
-require_once __DIR__ . '/../config.php'; 
-// Note: header.php requires config.php, so we might not need to include it explicitly if header does, 
-// but header.php uses __DIR__ relative path so it should be fine.
+require_once __DIR__ . '/../config.php';
+
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/navbar.php';
 ?>
 
-<!-- Config JS -->
 <script src="../../assets/js/config.js"></script>
 
 <main class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Welcome Banner -->
+
     <div class="bg-gradient-to-r from-primary-600 to-primary-800 rounded-3xl p-8 mb-8 relative overflow-hidden">
         <div class="absolute inset-0 overflow-hidden">
             <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full"></div>
@@ -32,27 +27,26 @@ require_once __DIR__ . '/../includes/navbar.php';
                 Selamat Datang, <span id="userName"><?= htmlspecialchars($_SESSION['nama']) ?></span>! 👋
             </h1>
             <p class="text-white/80 mb-6">
-                Kelola booking dan kendaraan Anda dengan mudah
+                Kelola booking dan mobil Anda dengan mudah
             </p>
-            <a href="booking-baru.php" 
+            <a href="booking-baru.php"
                class="inline-flex items-center px-6 py-3 bg-white text-primary-600 font-semibold rounded-xl hover:bg-gray-100 transition-colors">
                 <i class="fas fa-calendar-plus mr-2"></i>
                 Booking Sekarang
             </a>
         </div>
     </div>
-    
-    <!-- Quick Stats -->
+
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="statsContainer">
-        <!-- Stats will be populated by JS -->
+
         <div class="animate-pulse bg-white rounded-2xl p-5 shadow-sm border border-gray-100 h-32"></div>
         <div class="animate-pulse bg-white rounded-2xl p-5 shadow-sm border border-gray-100 h-32"></div>
         <div class="animate-pulse bg-white rounded-2xl p-5 shadow-sm border border-gray-100 h-32"></div>
         <div class="animate-pulse bg-white rounded-2xl p-5 shadow-sm border border-gray-100 h-32"></div>
     </div>
-    
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Active Bookings -->
+
         <div class="lg:col-span-2">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between mb-6">
@@ -61,9 +55,9 @@ require_once __DIR__ . '/../includes/navbar.php';
                         Lihat Semua <i class="fas fa-arrow-right ml-1"></i>
                     </a>
                 </div>
-                
+
                 <div id="activeBookingsList" class="space-y-4">
-                     <!-- Loading State -->
+
                      <div class="animate-pulse flex p-4 bg-gray-50 rounded-xl">
                         <div class="flex-1 space-y-3">
                             <div class="h-4 bg-gray-200 rounded w-1/4"></div>
@@ -73,13 +67,12 @@ require_once __DIR__ . '/../includes/navbar.php';
                 </div>
             </div>
         </div>
-        
-        <!-- Services Sidebar -->
+
         <div class="space-y-6">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">Layanan Tersedia</h2>
                 <div id="servicesList" class="space-y-3">
-                     <!-- Loading State -->
+
                      <div class="h-10 bg-gray-50 rounded-lg animate-pulse"></div>
                      <div class="h-10 bg-gray-50 rounded-lg animate-pulse"></div>
                      <div class="h-10 bg-gray-50 rounded-lg animate-pulse"></div>
@@ -88,8 +81,7 @@ require_once __DIR__ . '/../includes/navbar.php';
                     <i class="fas fa-calendar-plus mr-2"></i>Booking Sekarang
                 </a>
             </div>
-            
-            <!-- Info Card -->
+
             <div class="bg-gradient-to-br from-secondary-800 to-secondary-900 rounded-2xl p-6 text-white">
                 <h3 class="font-semibold mb-4">Info Bengkel</h3>
                 <div class="space-y-3 text-sm" id="workshopInfo">
@@ -116,14 +108,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     try {
         const response = await fetch(`${CONFIG.API_BASE_URL}/dashboard/customer`, { credentials: 'include' });
         if (!response.ok) throw new Error('Gagal memuat data dashboard');
-        
+
         const data = await response.json();
         const stats = data.stats;
         const bookings = data.active_bookings;
         const services = data.services;
         const settings = data.settings;
 
-        // Render Stats
         document.getElementById('statsContainer').innerHTML = `
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                 <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3">
@@ -150,12 +141,11 @@ document.addEventListener('DOMContentLoaded', async function() {
                 <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mb-3">
                     <i class="fas fa-car text-purple-600"></i>
                 </div>
-                <div class="text-2xl font-bold text-gray-900">${stats.jumlah_kendaraan}</div>
-                <div class="text-sm text-gray-500">Kendaraan</div>
+                <div class="text-2xl font-bold text-gray-900">${stats.jumlah_mobil}</div>
+                <div class="text-sm text-gray-500">Mobil</div>
             </div>
         `;
 
-        // Render Active Bookings
         const bookingsList = document.getElementById('activeBookingsList');
         if (bookings.length === 0) {
             bookingsList.innerHTML = `
@@ -172,20 +162,19 @@ document.addEventListener('DOMContentLoaded', async function() {
             `;
         } else {
             bookingsList.innerHTML = bookings.map(booking => {
-                // Formatting Date & Time
+
                 const date = new Date(booking.tanggal_booking).toLocaleDateString('id-ID', {
                     day: 'numeric', month: 'long', year: 'numeric'
                 });
-                const time = booking.jam_booking.substring(0, 5); // HH:MM
+                const time = booking.jam_booking.substring(0, 5);
 
-                // Use simple raw output for now or replicate PHP helper badge logic
                 let badgeClass = 'bg-gray-100 text-gray-800';
                 if(booking.status === 'menunggu') badgeClass = 'bg-amber-100 text-amber-800';
                 if(booking.status === 'dikonfirmasi') badgeClass = 'bg-blue-100 text-blue-800';
                 if(booking.status === 'dikerjakan') badgeClass = 'bg-purple-100 text-purple-800';
-                
+
                 return `
-                    <a href="detail-booking.php?id=${booking.id}" 
+                    <a href="detail-booking.php?id=${booking.id}"
                        class="block p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                         <div class="flex items-start justify-between mb-3">
                             <div>
@@ -207,7 +196,6 @@ document.addEventListener('DOMContentLoaded', async function() {
             }).join('');
         }
 
-        // Render Services
         const servicesList = document.getElementById('servicesList');
         servicesList.innerHTML = services.map(svc => `
             <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -223,7 +211,6 @@ document.addEventListener('DOMContentLoaded', async function() {
             </div>
         `).join('');
 
-        // Render Workshop Info
         if(settings) {
             document.getElementById('workshopPhone').textContent = settings.no_telp || '021-12345678';
             document.getElementById('workshopAddress').textContent = settings.alamat_bengkel || 'Jakarta';
@@ -231,7 +218,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     } catch (error) {
         console.error('Error:', error);
-        // Optional: Show error state in UI
+
     }
 });
 </script>

@@ -12,7 +12,6 @@ require_once __DIR__ . '/includes/sidebar.php';
 ?>
 
 <main class="p-6 lg:p-8">
-    <!-- Page Header -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
         <div>
             <h1 class="text-2xl lg:text-3xl font-bold text-gray-900">Manajemen Booking</h1>
@@ -24,20 +23,19 @@ require_once __DIR__ . '/includes/sidebar.php';
             </a>
         </div>
     </div>
-    
+
     <div id="alert-container"></div>
-    
-    <!-- Filters -->
+
     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
         <form id="filter-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Cari</label>
+                <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Cari</label>
                 <input type="text" id="search" name="search"
                        placeholder="Nama, kode, atau plat nomor..."
                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
                 <select id="status" name="status" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
                     <option value="">Semua Status</option>
                     <option value="menunggu">Menunggu</option>
@@ -48,7 +46,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
                 <input type="date" id="tanggal" name="tanggal"
                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
             </div>
@@ -62,8 +60,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             </div>
         </form>
     </div>
-    
-    <!-- Status Pills -->
+
     <div class="flex flex-wrap gap-2 mb-6" id="status-pills">
         <button onclick="setStatus('')" class="px-4 py-2 rounded-full text-sm font-medium transition-colors bg-primary-600 text-white" id="pill-all">
             Semua
@@ -84,8 +81,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             <i class="fas fa-times-circle mr-1"></i>Dibatalkan
         </button>
     </div>
-    
-    <!-- Bookings Table -->
+
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full" id="bookings-table">
@@ -93,7 +89,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <tr>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Kode</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Customer</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Kendaraan</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Mobil</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Jadwal</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Total</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
@@ -109,8 +105,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     </tr>
                 </tbody>
             </table>
-            
-            <!-- Empty State -->
+
             <div id="empty-state" class="hidden text-center py-16">
                 <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fas fa-calendar-times text-gray-400 text-3xl"></i>
@@ -119,13 +114,11 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <p class="text-gray-500">Belum ada booking yang sesuai dengan filter</p>
             </div>
 
-            <!-- Pagination -->
             <div id="pagination-container" class="px-6 py-4 border-t border-gray-100 flex items-center justify-between hidden">
                 <p class="text-sm text-gray-600" id="pagination-info">
                     Menampilkan 0 - 0 dari 0 booking
                 </p>
                 <div class="flex items-center gap-2" id="pagination-buttons">
-                    <!-- Buttons will be injected here -->
                 </div>
             </div>
         </div>
@@ -141,18 +134,16 @@ let currentFilters = {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Check URL params for initial state
     const urlParams = new URLSearchParams(window.location.search);
     if(urlParams.get('status')) currentFilters.status = urlParams.get('status');
     if(urlParams.get('tanggal')) currentFilters.tanggal = urlParams.get('tanggal');
     if(urlParams.get('search')) currentFilters.search = urlParams.get('search');
     if(urlParams.get('page')) currentPage = parseInt(urlParams.get('page'));
 
-    // Set form values
     document.getElementById('search').value = currentFilters.search;
     document.getElementById('status').value = currentFilters.status;
     document.getElementById('tanggal').value = currentFilters.tanggal;
-    
+
     updateStatusPills(currentFilters.status);
 
     fetchBookings();
@@ -177,12 +168,10 @@ function setStatus(status) {
 }
 
 function updateStatusPills(status) {
-    // Reset all pills
     document.querySelectorAll('#status-pills button').forEach(btn => {
         btn.className = 'px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200';
     });
-    
-    // Activate selected pill
+
     const activeId = status ? 'pill-' + status : 'pill-all';
     const activeBtn = document.getElementById(activeId);
     if(activeBtn) {
@@ -218,24 +207,20 @@ async function fetchBookings() {
     const table = document.getElementById('bookings-table');
     const paginationContainer = document.getElementById('pagination-container');
 
-    // Show loading
     tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-gray-500"><i class="fas fa-spinner fa-spin text-4xl mb-3"></i><p>Memuat data...</p></td></tr>`;
 
-    // Construct URL
     const params = new URLSearchParams({
         page: currentPage,
         ...currentFilters
     });
-    // Remove empty params
     for (const [key, value] of params.entries()) {
         if (!value) params.delete(key);
     }
 
-    // Update Browser URL (optional)
     window.history.replaceState({}, '', `${window.location.pathname}?${params}`);
 
     try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/booking?${params}`);
+        const response = await fetch(`${CONFIG.API_BASE_URL}/booking?${params}`, { credentials: 'include' });
         const result = await response.json();
 
         if (result.status === 'success') {
@@ -276,18 +261,18 @@ async function fetchBookings() {
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2">
-                                <a href="detail-booking.php?id=${booking.id}" 
+                                <a href="detail-booking.php?id=${booking.id}"
                                    class="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                                    title="Lihat Detail">
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 ${booking.status === 'menunggu' ? `
-                                    <button onclick="updateBookingStatus(${booking.id}, 'dikonfirmasi')" 
+                                    <button onclick="updateBookingStatus(${booking.id}, 'dikonfirmasi')"
                                        class="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
                                        title="Konfirmasi">
                                         <i class="fas fa-check"></i>
                                     </button>
-                                    <button onclick="updateBookingStatus(${booking.id}, 'dibatalkan')" 
+                                    <button onclick="updateBookingStatus(${booking.id}, 'dibatalkan')"
                                        class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                        title="Tolak">
                                         <i class="fas fa-times"></i>
@@ -318,6 +303,7 @@ async function updateBookingStatus(id, status) {
             headers: {
                 'Content-Type': 'application/json'
             },
+            credentials: 'include',
             body: JSON.stringify({ status: status })
         });
         const result = await response.json();
@@ -337,8 +323,8 @@ async function updateBookingStatus(id, status) {
 function renderPagination(pagination) {
     const { total, page, last_page, per_page } = pagination;
     const offset = (page - 1) * per_page;
-    
-    document.getElementById('pagination-info').innerText = 
+
+    document.getElementById('pagination-info').innerText =
         `Menampilkan ${Math.min(offset + 1, total)} - ${Math.min(offset + per_page, total)} dari ${total} booking`;
 
     const buttonsContainer = document.getElementById('pagination-buttons');
@@ -369,7 +355,7 @@ function renderPagination(pagination) {
             `;
         }
     }
-    
+
     buttonsContainer.innerHTML = buttonsHtml;
 }
 
@@ -378,9 +364,7 @@ function changePage(page) {
     fetchBookings();
 }
 
-function formatRupiah(amount) {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
-}
+
 
 function formatDate(dateString) {
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -402,7 +386,7 @@ function getStatusBadge(status) {
         'selesai': 'check-double',
         'dibatalkan': 'times-circle'
     };
-    
+
     return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${styles[status] || 'bg-gray-100 text-gray-800'}">
         <i class="fas fa-${icon[status] || 'info-circle'} mr-1"></i>
         ${status.charAt(0).toUpperCase() + status.slice(1)}
@@ -423,14 +407,14 @@ function showAlert(type, message) {
     const container = document.getElementById('alert-container');
     const color = type === 'success' ? 'green' : 'red';
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    
+
     container.innerHTML = `
         <div class="bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-lg mb-4 flex items-center shadow-sm animate-fade-in-down">
             <i class="fas fa-${icon} mr-3"></i>
             <p>${message}</p>
         </div>
     `;
-    
+
     setTimeout(() => {
         container.innerHTML = '';
     }, 3000);

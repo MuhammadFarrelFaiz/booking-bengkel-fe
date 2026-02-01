@@ -21,9 +21,9 @@ require_once __DIR__ . '/includes/sidebar.php';
         </div>
         <p class="text-gray-600">Edit jenis layanan</p>
     </div>
-    
+
     <div id="alert-container"></div>
-    
+
     <div class="max-w-2xl" id="form-container">
         <div class="text-center py-16" id="loading-state">
             <i class="fas fa-spinner fa-spin text-4xl mb-3 text-primary-600"></i>
@@ -32,7 +32,7 @@ require_once __DIR__ . '/includes/sidebar.php';
 
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hidden" id="form-wrapper">
             <form id="form-layanan" class="space-y-6">
-                
+
                 <div>
                     <label for="nama_layanan" class="block text-sm font-medium text-gray-700 mb-2">
                         Nama Layanan <span class="text-red-500">*</span>
@@ -40,7 +40,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <input type="text" id="nama_layanan" name="nama_layanan" required
                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
                 </div>
-                
+
                 <div>
                     <label for="deskripsi" class="block text-sm font-medium text-gray-700 mb-2">
                         Deskripsi
@@ -48,7 +48,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <textarea id="deskripsi" name="deskripsi" rows="3"
                               class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none"></textarea>
                 </div>
-                
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="harga" class="block text-sm font-medium text-gray-700 mb-2">
@@ -65,7 +65,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
                     </div>
                 </div>
-                
+
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
                     <div class="flex items-center gap-4">
@@ -79,7 +79,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </label>
                     </div>
                 </div>
-                
+
                 <div class="flex items-center gap-4 pt-4 border-t border-gray-100">
                     <button type="submit" id="btn-save" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                         <i class="fas fa-save mr-2"></i>Simpan Perubahan
@@ -102,28 +102,28 @@ document.addEventListener('DOMContentLoaded', async function() {
         window.location.href = 'layanan.php';
         return;
     }
-    
+
     await fetchServiceDetail();
 });
 
 async function fetchServiceDetail() {
     try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/services/detail/${id}`);
+        const response = await fetch(`${CONFIG.API_BASE_URL}/services/detail/${id}`, { credentials: 'include' });
         const result = await response.json();
-        
+
         if (result.status === 'success') {
             const data = result.data;
             document.getElementById('nama_layanan').value = data.nama_layanan;
             document.getElementById('deskripsi').value = data.deskripsi || '';
             document.getElementById('harga').value = data.harga;
             document.getElementById('durasi_menit').value = data.durasi_menit;
-            
+
             if (data.status === 'aktif') {
                 document.getElementById('status-aktif').checked = true;
             } else {
                 document.getElementById('status-nonaktif').checked = true;
             }
-            
+
             document.getElementById('loading-state').classList.add('hidden');
             document.getElementById('form-wrapper').classList.remove('hidden');
         } else {
@@ -138,12 +138,12 @@ async function fetchServiceDetail() {
 
 document.getElementById('form-layanan').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
+
     const btnSave = document.getElementById('btn-save');
     const originalBtnText = btnSave.innerHTML;
     btnSave.disabled = true;
     btnSave.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...';
-    
+
     const formData = {
         nama_layanan: document.getElementById('nama_layanan').value,
         deskripsi: document.getElementById('deskripsi').value,
@@ -151,18 +151,19 @@ document.getElementById('form-layanan').addEventListener('submit', async functio
         durasi_menit: document.getElementById('durasi_menit').value,
         status: document.querySelector('input[name="status"]:checked').value
     };
-    
+
     try {
         const response = await fetch(`${CONFIG.API_BASE_URL}/services/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(formData)
+            body: JSON.stringify(formData),
+            credentials: 'include'
         });
-        
+
         const result = await response.json();
-        
+
         if (result.status === 'success') {
             showAlert('success', 'Layanan berhasil diupdate!');
             setTimeout(() => {
@@ -185,14 +186,14 @@ function showAlert(type, message) {
     const container = document.getElementById('alert-container');
     const color = type === 'success' ? 'green' : 'red';
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    
+
     container.innerHTML = `
         <div class="bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-lg mb-4 flex items-center shadow-sm animate-fade-in-down">
             <i class="fas fa-${icon} mr-3"></i>
             <p>${message}</p>
         </div>
     `;
-    
+
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 </script>

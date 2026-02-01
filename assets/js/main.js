@@ -1,34 +1,29 @@
-// Main JavaScript file for Bengkel Booking System
+
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Mobile menu toggle
+
     initMobileMenu();
-    
-    // User dropdown toggle
+
     initUserDropdown();
-    
-    // Auto-hide alerts
+
     initAlerts();
-    
-    // Smooth scroll for anchor links
+
     initSmoothScroll();
 });
 
-// Mobile menu toggle
 function initMobileMenu() {
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
-    
+
     if (mobileMenuBtn && mobileMenu) {
         mobileMenuBtn.addEventListener('click', function() {
             mobileMenu.classList.toggle('hidden');
         });
     }
-    
-    // Admin sidebar toggle
+
     const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebar = document.getElementById('sidebar');
-    
+
     if (sidebarToggle && sidebar) {
         sidebarToggle.addEventListener('click', function() {
             sidebar.classList.toggle('-translate-x-full');
@@ -36,24 +31,22 @@ function initMobileMenu() {
     }
 }
 
-// User dropdown toggle
 function initUserDropdown() {
     const userDropdownBtn = document.getElementById('user-dropdown-btn');
     const userDropdownMenu = document.getElementById('user-dropdown-menu');
-    
+
     if (userDropdownBtn && userDropdownMenu) {
         userDropdownBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             userDropdownMenu.classList.toggle('hidden');
         });
-        
+
         document.addEventListener('click', function() {
             userDropdownMenu.classList.add('hidden');
         });
     }
 }
 
-// Auto-hide alerts after 5 seconds
 function initAlerts() {
     const alerts = document.querySelectorAll('.alert-auto-hide');
     alerts.forEach(function(alert) {
@@ -66,7 +59,6 @@ function initAlerts() {
     });
 }
 
-// Smooth scroll for anchor links
 function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
@@ -82,23 +74,24 @@ function initSmoothScroll() {
     });
 }
 
-// Format currency to Rupiah
-function formatRupiah(number) {
-    return 'Rp ' + number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function formatRupiah(amount) {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(amount).replace(/\s/g, '');
 }
 
-// Format date to Indonesian format
 function formatTanggal(dateString) {
     const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return new Date(dateString).toLocaleDateString('id-ID', options);
 }
 
-// Confirm delete action
 function confirmDelete(message) {
     return confirm(message || 'Yakin ingin menghapus data ini?');
 }
 
-// Show loading overlay
 function showLoading() {
     const overlay = document.createElement('div');
     overlay.id = 'loading-overlay';
@@ -107,7 +100,6 @@ function showLoading() {
     document.body.appendChild(overlay);
 }
 
-// Hide loading overlay
 function hideLoading() {
     const overlay = document.getElementById('loading-overlay');
     if (overlay) overlay.remove();

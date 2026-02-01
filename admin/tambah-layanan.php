@@ -24,13 +24,13 @@ require_once __DIR__ . '/includes/sidebar.php';
         </div>
         <p class="text-gray-600">Tambah jenis layanan baru</p>
     </div>
-    
+
     <div id="alert-container"></div>
-    
+
     <div class="max-w-2xl">
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <form id="form-layanan" class="space-y-6">
-                
+
                 <div>
                     <label for="nama_layanan" class="block text-sm font-medium text-gray-700 mb-2">
                         Nama Layanan <span class="text-red-500">*</span>
@@ -39,7 +39,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                            placeholder="Contoh: Service Ringan"
                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
                 </div>
-                
+
                 <div>
                     <label for="deskripsi" class="block text-sm font-medium text-gray-700 mb-2">
                         Deskripsi
@@ -48,7 +48,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                               placeholder="Deskripsi singkat layanan..."
                               class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none"></textarea>
                 </div>
-                
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="harga" class="block text-sm font-medium text-gray-700 mb-2">
@@ -67,7 +67,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none">
                     </div>
                 </div>
-                
+
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
                     <div class="flex items-center gap-4">
@@ -81,7 +81,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                         </label>
                     </div>
                 </div>
-                
+
                 <div class="flex items-center gap-4 pt-4 border-t border-gray-100">
                     <button type="submit" id="btn-save" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                         <i class="fas fa-save mr-2"></i>Simpan Layanan
@@ -98,12 +98,12 @@ require_once __DIR__ . '/includes/sidebar.php';
 <script>
 document.getElementById('form-layanan').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
+
     const btnSave = document.getElementById('btn-save');
     const originalBtnText = btnSave.innerHTML;
     btnSave.disabled = true;
     btnSave.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...';
-    
+
     const formData = {
         nama_layanan: document.getElementById('nama_layanan').value,
         deskripsi: document.getElementById('deskripsi').value,
@@ -111,7 +111,7 @@ document.getElementById('form-layanan').addEventListener('submit', async functio
         durasi_menit: document.getElementById('durasi_menit').value,
         status: document.querySelector('input[name="status"]:checked').value
     };
-    
+
     try {
         const response = await fetch(`${CONFIG.API_BASE_URL}/services`, {
             method: 'POST',
@@ -121,9 +121,9 @@ document.getElementById('form-layanan').addEventListener('submit', async functio
             credentials: 'include',
             body: JSON.stringify(formData)
         });
-        
+
         const result = await response.json();
-        
+
         if (result.status === 'success') {
             showAlert('success', 'Layanan berhasil ditambahkan!');
             setTimeout(() => {
@@ -146,15 +146,14 @@ function showAlert(type, message) {
     const container = document.getElementById('alert-container');
     const color = type === 'success' ? 'green' : 'red';
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    
+
     container.innerHTML = `
         <div class="bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-lg mb-4 flex items-center shadow-sm animate-fade-in-down">
             <i class="fas fa-${icon} mr-3"></i>
             <p>${message}</p>
         </div>
     `;
-    
-    // Auto scroll to top
+
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 </script>
@@ -168,6 +167,5 @@ function showAlert(type, message) {
     animation: fade-in-down 0.3s ease-out;
 }
 </style>
-
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

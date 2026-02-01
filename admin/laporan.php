@@ -18,16 +18,15 @@ require_once __DIR__ . '/includes/sidebar.php';
             <p class="text-gray-600 mt-1">Analisis dan laporan bengkel</p>
         </div>
         <div class="mt-4 md:mt-0 flex gap-3">
-            <button onclick="printReport()" 
+            <button onclick="printReport()"
                class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors">
                 <i class="fas fa-print mr-2"></i>Cetak
             </button>
         </div>
     </div>
-    
+
     <div id="alert-container"></div>
-    
-    <!-- Period Filter -->
+
     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
         <form id="filter-form" class="flex flex-wrap items-end gap-4">
             <div>
@@ -59,14 +58,14 @@ require_once __DIR__ . '/includes/sidebar.php';
             </button>
         </form>
     </div>
-    
+
     <div id="loading-state" class="hidden text-center py-16">
         <i class="fas fa-spinner fa-spin text-4xl mb-3 text-primary-600"></i>
         <p class="text-gray-500">Memuat laporan...</p>
     </div>
 
     <div id="report-content">
-        <!-- Stats Cards -->
+
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
@@ -77,7 +76,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <h3 class="text-3xl font-bold text-gray-900" id="stat-total">...</h3>
                 <p class="text-gray-500 text-sm">Total Booking</p>
             </div>
-            
+
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
@@ -87,7 +86,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <h3 class="text-3xl font-bold text-gray-900" id="stat-selesai">...</h3>
                 <p class="text-gray-500 text-sm">Booking Selesai</p>
             </div>
-            
+
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
@@ -97,7 +96,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <h3 class="text-3xl font-bold text-gray-900" id="stat-batal">...</h3>
                 <p class="text-gray-500 text-sm">Booking Dibatalkan</p>
             </div>
-            
+
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
@@ -108,13 +107,13 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <p class="text-gray-500 text-sm">Total Pendapatan</p>
             </div>
         </div>
-        
+
         <div class="grid grid-cols-1 gap-8">
-            <!-- Popular Services -->
+
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <h2 class="text-lg font-semibold text-gray-900 mb-6">Layanan Terpopuler</h2>
                 <div id="popular-services-list" class="space-y-4">
-                     <!-- Injected via JS -->
+
                 </div>
                 <div id="popular-services-empty" class="hidden text-gray-500 text-center py-8">Belum ada data</div>
             </div>
@@ -124,13 +123,13 @@ require_once __DIR__ . '/includes/sidebar.php';
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // Set default period to month
+
     setPeriod('bulan');
     fetchReport();
 
     document.getElementById('filter-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        // Reset active buttons when manual filter
+
         document.querySelectorAll('.period-btn').forEach(btn => {
             btn.classList.remove('bg-primary-600', 'text-white');
             btn.classList.add('bg-gray-100', 'text-gray-600');
@@ -147,12 +146,12 @@ function setPeriod(type) {
         start = today.toISOString().split('T')[0];
         end = today.toISOString().split('T')[0];
     } else if (type === 'minggu') {
-        const first = today.getDate() - today.getDay() + 1; // Monday
-        const last = first + 6; // Sunday
-        
+        const first = today.getDate() - today.getDay() + 1;
+        const last = first + 6;
+
         const firstDay = new Date(today.setDate(first));
         const lastDay = new Date(today.setDate(last));
-        
+
         start = firstDay.toISOString().split('T')[0];
         end = lastDay.toISOString().split('T')[0];
     } else if (type === 'bulan') {
@@ -163,7 +162,6 @@ function setPeriod(type) {
     document.getElementById('start_date').value = start;
     document.getElementById('end_date').value = end;
 
-    // UI Update
     document.querySelectorAll('.period-btn').forEach(btn => {
         btn.classList.remove('bg-primary-600', 'text-white');
         btn.classList.add('bg-gray-100', 'text-gray-600');
@@ -173,18 +171,17 @@ function setPeriod(type) {
         activeBtn.classList.remove('bg-gray-100', 'text-gray-600');
         activeBtn.classList.add('bg-primary-600', 'text-white');
     }
-    
-    // Auto fetch when preset clicked
+
     fetchReport();
 }
 
 async function fetchReport() {
     const startDate = document.getElementById('start_date').value;
     const endDate = document.getElementById('end_date').value;
-    
+
     const loading = document.getElementById('loading-state');
     const content = document.getElementById('report-content');
-    
+
     loading.classList.remove('hidden');
     content.classList.add('hidden');
 
@@ -210,13 +207,11 @@ function renderReport(data) {
     const stats = data.stats;
     const services = data.popular_services;
 
-    // Stats
     document.getElementById('stat-total').innerText = stats.total;
     document.getElementById('stat-selesai').innerText = stats.selesai;
     document.getElementById('stat-batal').innerText = stats.batal;
     document.getElementById('stat-pendapatan').innerText = formatRupiah(stats.pendapatan);
 
-    // Services
     const list = document.getElementById('popular-services-list');
     const empty = document.getElementById('popular-services-empty');
 
@@ -251,9 +246,7 @@ function printReport() {
     window.open(`cetak-laporan.php?tanggal_mulai=${startDate}&tanggal_akhir=${endDate}`, '_blank');
 }
 
-function formatRupiah(amount) {
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
-}
+
 
 function escapeHtml(text) {
     if (!text) return '';
@@ -269,14 +262,14 @@ function showAlert(type, message) {
     const container = document.getElementById('alert-container');
     const color = type === 'success' ? 'green' : 'red';
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    
+
     container.innerHTML = `
         <div class="bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-lg mb-4 flex items-center shadow-sm animate-fade-in-down">
             <i class="fas fa-${icon} mr-3"></i>
             <p>${message}</p>
         </div>
     `;
-    
+
     setTimeout(() => {
         container.innerHTML = '';
     }, 3000);

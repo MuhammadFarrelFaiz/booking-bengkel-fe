@@ -2,7 +2,6 @@
 $current_page = basename($_SERVER['PHP_SELF']);
 define('IS_ADMIN_PANEL', true);
 
-// Menu items
 $menu_items = [
     [
         'title' => 'Dashboard',
@@ -44,15 +43,12 @@ $menu_items = [
 ];
 ?>
 
-<!-- Sidebar Overlay for Mobile -->
-<div id="sidebarOverlay" onclick="toggleSidebar()" 
+<div id="sidebarOverlay" onclick="toggleSidebar()"
      class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden"></div>
 
-<!-- Admin Sidebar -->
-<aside id="adminSidebar" 
+<aside id="adminSidebar"
        class="fixed left-0 top-0 h-screen w-64 bg-secondary-900 text-white z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
-    
-    <!-- Logo Section -->
+
     <div class="p-6 border-b border-secondary-700">
         <a href="<?= BASE_URL ?>admin/dashboard.php" class="flex items-center space-x-3">
             <div class="w-10 h-10 gradient-accent rounded-lg flex items-center justify-center">
@@ -64,17 +60,16 @@ $menu_items = [
             </div>
         </a>
     </div>
-    
-    <!-- Navigation Menu -->
+
     <nav class="flex-1 py-4 overflow-y-auto">
         <ul class="space-y-1 px-3">
             <?php foreach ($menu_items as $item): ?>
                 <?php $is_active = in_array($current_page, $item['pages']); ?>
                 <li>
-                    <a href="<?= $item['url'] ?>" 
+                    <a href="<?= $item['url'] ?>"
                        class="flex items-center px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200
-                              <?= $is_active 
-                                  ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/30' 
+                              <?= $is_active
+                                  ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/30'
                                   : 'text-secondary-300 hover:bg-secondary-800 hover:text-white' ?>">
                         <i class="<?= $item['icon'] ?> w-5 mr-3"></i>
                         <?= $item['title'] ?>
@@ -86,8 +81,7 @@ $menu_items = [
             <?php endforeach; ?>
         </ul>
     </nav>
-    
-    <!-- User Section -->
+
     <div class="p-4 border-t border-secondary-700">
         <div class="flex items-center space-x-3 mb-4">
             <div class="w-10 h-10 bg-secondary-700 rounded-full flex items-center justify-center">
@@ -100,7 +94,7 @@ $menu_items = [
                 <p class="text-xs text-secondary-400">Administrator</p>
             </div>
         </div>
-        <a href="<?= BASE_URL ?>auth/logout.php" 
+        <a href="<?= BASE_URL ?>auth/logout.php"
            class="flex items-center justify-center w-full px-4 py-2 bg-red-600/20 text-red-400 rounded-lg text-sm font-medium hover:bg-red-600 hover:text-white transition-colors">
             <i class="fas fa-sign-out-alt mr-2"></i>
             Logout
@@ -108,7 +102,6 @@ $menu_items = [
     </div>
 </aside>
 
-<!-- Mobile Header -->
 <header class="lg:hidden fixed top-0 left-0 right-0 h-16 bg-secondary-900 text-white z-40 flex items-center px-4 shadow-lg">
     <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-secondary-800 transition-colors">
         <i class="fas fa-bars text-xl"></i>
@@ -121,19 +114,17 @@ $menu_items = [
     </a>
 </header>
 
-<!-- Main Content Wrapper -->
 <div class="lg:ml-64 pt-16 lg:pt-0 min-h-screen">
 
 <script>
 function toggleSidebar() {
     const sidebar = document.getElementById('adminSidebar');
     const overlay = document.getElementById('sidebarOverlay');
-    
+
     sidebar.classList.toggle('-translate-x-full');
     overlay.classList.toggle('hidden');
 }
 
-// Close sidebar on window resize to desktop
 window.addEventListener('resize', function() {
     if (window.innerWidth >= 1024) {
         document.getElementById('adminSidebar').classList.remove('-translate-x-full');

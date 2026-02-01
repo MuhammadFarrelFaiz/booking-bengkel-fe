@@ -16,16 +16,16 @@ require_once __DIR__ . '/includes/sidebar.php';
         <h1 class="text-2xl lg:text-3xl font-bold text-gray-900">Pengaturan Jadwal</h1>
         <p class="text-gray-600 mt-1">Atur jam operasional, slot waktu, dan tanggal libur</p>
     </div>
-    
+
     <div id="alert-container"></div>
-    
+
     <div id="loading-state" class="text-center py-16">
         <i class="fas fa-spinner fa-spin text-4xl mb-3 text-primary-600"></i>
         <p class="text-gray-500">Memuat pengaturan...</p>
     </div>
-    
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 hidden" id="content-wrapper">
-        <!-- Operating Hours -->
+
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <h2 class="text-lg font-semibold text-gray-900 mb-6">
                 <i class="fas fa-clock text-primary-600 mr-2"></i>Jam Operasional
@@ -37,8 +37,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </button>
             </form>
         </div>
-        
-        <!-- Time Slots -->
+
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
             <h2 class="text-lg font-semibold text-gray-900 mb-6">
                 <i class="fas fa-list text-primary-600 mr-2"></i>Slot Waktu Booking
@@ -50,15 +49,14 @@ require_once __DIR__ . '/includes/sidebar.php';
                 </button>
             </form>
         </div>
-        
-        <!-- Holidays -->
+
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-lg font-semibold text-gray-900">
                     <i class="fas fa-calendar-times text-red-500 mr-2"></i>Tanggal Libur
                 </h2>
             </div>
-            
+
             <form id="holiday-form" class="flex flex-wrap gap-4 p-4 bg-gray-50 rounded-xl mb-6">
                 <div class="flex-1 min-w-48">
                     <input type="date" name="tanggal" required id="holiday-date" min="<?= date('Y-m-d') ?>"
@@ -72,9 +70,9 @@ require_once __DIR__ . '/includes/sidebar.php';
                     <i class="fas fa-plus mr-2"></i>Tambah
                 </button>
             </form>
-            
+
             <div id="holidays-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                 <!-- Holidays injected via JS -->
+
             </div>
             <div id="holidays-empty" class="hidden text-gray-500 text-center py-8">Belum ada tanggal libur yang dijadwalkan</div>
         </div>
@@ -88,7 +86,7 @@ async function fetchSettings() {
     try {
         const response = await fetch(`${CONFIG.API_BASE_URL}/settings`, { credentials: 'include' });
         const result = await response.json();
-        
+
         if (result.status === 'success') {
             renderSettings(result.data);
             document.getElementById('loading-state').classList.add('hidden');
@@ -103,28 +101,27 @@ async function fetchSettings() {
 }
 
 function renderSettings(data) {
-    // Hours
+
     const hoursContainer = document.getElementById('hours-container');
     hoursContainer.innerHTML = data.hours.map(jam => `
         <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl" data-id="${jam.id}">
             <div class="flex items-center gap-4">
                 <label class="flex items-center cursor-pointer">
-                    <input type="checkbox" class="hour-active w-5 h-5 rounded text-primary-600 focus:ring-primary-500" 
+                    <input type="checkbox" class="hour-active w-5 h-5 rounded text-primary-600 focus:ring-primary-500"
                            ${jam.is_buka ? 'checked' : ''}>
                 </label>
                 <span class="font-medium text-gray-900 w-20 capitalize">${jam.hari}</span>
             </div>
             <div class="flex items-center gap-2">
-                <input type="time" class="hour-open px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none text-sm" 
+                <input type="time" class="hour-open px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none text-sm"
                        value="${jam.jam_buka.substring(0, 5)}">
                 <span class="text-gray-400">-</span>
-                <input type="time" class="hour-close px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none text-sm" 
+                <input type="time" class="hour-close px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none text-sm"
                        value="${jam.jam_tutup.substring(0, 5)}">
             </div>
         </div>
     `).join('');
 
-    // Slots
     const slotsContainer = document.getElementById('slots-container');
     slotsContainer.innerHTML = data.slots.map(slot => `
         <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl" data-id="${slot.id}">
@@ -139,20 +136,19 @@ function renderSettings(data) {
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-sm text-gray-500">Kapasitas:</span>
-                <input type="number" class="slot-capacity w-16 px-2 py-1 border border-gray-200 rounded-lg text-center text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none" 
+                <input type="number" class="slot-capacity w-16 px-2 py-1 border border-gray-200 rounded-lg text-center text-sm focus:ring-2 focus:ring-primary-200 focus:border-primary-500 outline-none"
                        value="${slot.kapasitas}" min="1" max="10">
             </div>
         </div>
     `).join('');
 
-    // Holidays
     renderHolidays(data.holidays);
 }
 
 function renderHolidays(holidays) {
     const list = document.getElementById('holidays-list');
     const empty = document.getElementById('holidays-empty');
-    
+
     if (holidays.length === 0) {
         list.innerHTML = '';
         empty.classList.remove('hidden');
@@ -164,7 +160,7 @@ function renderHolidays(holidays) {
                     <div class="font-medium text-gray-900">${formatDate(libur.tanggal)}</div>
                     <div class="text-sm text-gray-500">${escapeHtml(libur.keterangan || 'Libur')}</div>
                 </div>
-                <button onclick="deleteHoliday(${libur.id})" 
+                <button onclick="deleteHoliday(${libur.id})"
                    class="p-2 text-red-400 hover:text-red-600 hover:bg-red-100 rounded-lg transition-colors">
                     <i class="fas fa-trash"></i>
                 </button>
@@ -173,7 +169,6 @@ function renderHolidays(holidays) {
     }
 }
 
-// Event Listeners
 document.getElementById('hours-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const rows = document.querySelectorAll('#hours-container > div');
@@ -239,7 +234,7 @@ document.getElementById('holiday-form').addEventListener('submit', async (e) => 
         showAlert(result.status, result.message);
         if (result.status === 'success') {
             document.getElementById('holiday-form').reset();
-            fetchSettings(); // Refresh all to be safe, or just holidays logic
+            fetchSettings();
         }
     } catch(err) {
          console.error(err);
@@ -282,14 +277,14 @@ function showAlert(type, message) {
     const container = document.getElementById('alert-container');
     const color = type === 'success' ? 'green' : 'red';
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    
+
     container.innerHTML = `
         <div class="bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-lg mb-4 flex items-center shadow-sm animate-fade-in-down">
             <i class="fas fa-${icon} mr-3"></i>
             <p>${message}</p>
         </div>
     `;
-    
+
     setTimeout(() => {
         container.innerHTML = '';
     }, 3000);

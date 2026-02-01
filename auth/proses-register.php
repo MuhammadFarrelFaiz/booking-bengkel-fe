@@ -17,7 +17,6 @@ $no_hp = trim($_POST['no_hp'] ?? '');
 $password = $_POST['password'] ?? '';
 $confirm_password = $_POST['confirm_password'] ?? '';
 
-// Validate input
 if (empty($nama) || empty($email) || empty($password)) {
     $_SESSION['error'] = 'Nama, email, dan password harus diisi!';
     header('Location: register.php');
@@ -43,7 +42,7 @@ if ($password !== $confirm_password) {
 }
 
 try {
-    // Check if email exists
+
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM tb_master_users WHERE email = ?");
     $stmt->execute([$email]);
     if ($stmt->fetchColumn() > 0) {
@@ -51,18 +50,16 @@ try {
         header('Location: register.php');
         exit;
     }
-    
-    // Hash password
+
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-    
-    // Insert new user
+
     $stmt = $pdo->prepare("INSERT INTO tb_master_users (nama, email, password, no_hp, role, status) VALUES (?, ?, ?, ?, 'customer', 'aktif')");
     $stmt->execute([$nama, $email, $hashed_password, $no_hp]);
-    
+
     $_SESSION['success'] = 'Registrasi berhasil! Silakan login.';
     header('Location: login.php');
     exit;
-    
+
 } catch (PDOException $e) {
     $_SESSION['error'] = 'Terjadi kesalahan sistem. Silakan coba lagi.';
     header('Location: register.php');

@@ -14,18 +14,17 @@ require_once __DIR__ . '/../includes/navbar.php';
 $booking_id = $_GET['id'] ?? 0;
 ?>
 
-<!-- Config JS -->
 <script src="../../assets/js/config.js"></script>
 
 <main class="max-w-4xl mx-auto px-4 py-8">
-    <!-- Loading State -->
+
     <div id="pageLoading" class="text-center py-12">
         <div class="inline-block w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mb-4"></div>
         <p class="text-gray-500">Memuat detail booking...</p>
     </div>
 
     <div id="content" class="hidden space-y-6">
-        <!-- Header -->
+
         <div class="flex flex-col md:flex-row justify-between md:items-center gap-4">
             <div>
                 <a href="riwayat-booking.php" class="text-gray-500 hover:text-gray-700 text-sm mb-2 inline-block">
@@ -38,19 +37,17 @@ $booking_id = $_GET['id'] ?? 0;
             <div id="statusBadgeContainer"></div>
         </div>
 
-        <!-- Alert Container -->
         <div id="alertContainer"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Left Column: Details -->
+
             <div class="md:col-span-2 space-y-6">
-                
-                <!-- Vehicle Info -->
+
                 <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Informasi Kendaraan</h2>
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Informasi Mobil</h2>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm text-gray-500">Kendaraan</p>
+                            <p class="text-sm text-gray-500">Mobil</p>
                             <p id="vehicleName" class="font-medium text-gray-900"></p>
                         </div>
                         <div>
@@ -64,24 +61,21 @@ $booking_id = $_GET['id'] ?? 0;
                     </div>
                 </div>
 
-                <!-- Services List -->
                 <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Layanan yang Dipesan</h2>
                     <div id="servicesList" class="space-y-4">
-                        <!-- Services injected here -->
+
                     </div>
                 </div>
-                
-                <!-- Complaint/Notes -->
+
                 <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-100">Keluhan / Catatan</h2>
                     <p id="complaint" class="text-gray-700 bg-gray-50 p-4 rounded-xl"></p>
                 </div>
             </div>
 
-            <!-- Right Column: Summary & Actions -->
             <div class="space-y-6">
-                <!-- Schedule -->
+
                 <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Jadwal Booking</h2>
                     <div class="flex items-start gap-4 mb-4">
@@ -104,7 +98,6 @@ $booking_id = $_GET['id'] ?? 0;
                     </div>
                 </div>
 
-                <!-- Cost Summary -->
                 <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Rincian Biaya</h2>
                     <div class="flex justify-between items-center py-2 border-t border-gray-100 mt-2">
@@ -114,9 +107,8 @@ $booking_id = $_GET['id'] ?? 0;
                     <p class="text-xs text-gray-500 mt-4 text-center">Biaya dapat berubah jika ada tambahan sparepart atau layanan di tempat.</p>
                 </div>
 
-                <!-- Actions -->
                 <div id="actionContainer">
-                    <!-- Cancel button injected if status is 'menunggu' -->
+
                 </div>
             </div>
         </div>
@@ -126,8 +118,7 @@ $booking_id = $_GET['id'] ?? 0;
 <script>
 const bookingId = <?= json_encode($booking_id) ?>;
 
-// Helpers
-const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
 const formatDate = (dateStr) => {
     const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
     return new Date(dateStr).toLocaleDateString('id-ID', options);
@@ -151,14 +142,13 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 
     try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/booking/` + bookingId.toString());
-        // Note: Router uses get logic. /booking/123 maps to show(123) correctly.
-        
+        const response = await fetch(`${CONFIG.API_BASE_URL}/booking/` + bookingId.toString(), { credentials: 'include' });
+
         if (!response.ok) throw new Error('Booking tidak ditemukan');
-        
+
         const result = await response.json();
         renderBooking(result.data);
-        
+
     } catch (error) {
         console.error(error);
         document.getElementById('pageLoading').innerHTML = `<p class="text-red-500">Gagal memuat booking: ${error.message}</p>`;
@@ -169,16 +159,13 @@ function renderBooking(data) {
     document.getElementById('pageLoading').classList.add('hidden');
     document.getElementById('content').classList.remove('hidden');
 
-    // Header
     document.getElementById('bookingCode').textContent = data.kode_booking;
     document.getElementById('statusBadgeContainer').innerHTML = getStatusBadge(data.status);
 
-    // Vehicle
     document.getElementById('vehicleName').textContent = `${data.merk} ${data.tipe}`;
     document.getElementById('vehiclePlate').textContent = data.plat_nomor;
     document.getElementById('vehicleMeta').textContent = `${data.tahun} / ${data.warna}`;
 
-    // Services
     const list = document.getElementById('servicesList');
     if (data.services && data.services.length > 0) {
         data.services.forEach(svc => {
@@ -196,13 +183,11 @@ function renderBooking(data) {
         list.innerHTML = '<p class="text-gray-500 italic">Tidak ada detail layanan</p>';
     }
 
-    // Info
     document.getElementById('complaint').textContent = data.keluhan || '-';
     document.getElementById('bookingDate').textContent = formatDate(data.tanggal_booking);
     document.getElementById('bookingTime').textContent = data.jam_booking.substring(0,5) + ' WIB';
     document.getElementById('totalPrice').textContent = formatRupiah(data.total_harga);
 
-    // Actions
     if (data.status === 'menunggu') {
         const btn = document.createElement('button');
         btn.className = 'w-full py-3 border-2 border-red-500 text-red-600 font-bold rounded-xl hover:bg-red-50 transition-colors';
@@ -219,11 +204,12 @@ async function cancelBooking(id) {
         const response = await fetch(`${CONFIG.API_BASE_URL}/booking/cancel`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ id: id })
         });
-        
+
         const result = await response.json();
-        
+
         if (response.ok) {
             alert('Booking berhasil dibatalkan');
             location.reload();

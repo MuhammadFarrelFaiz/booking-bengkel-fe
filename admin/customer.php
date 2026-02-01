@@ -18,10 +18,9 @@ require_once __DIR__ . '/includes/sidebar.php';
             <p class="text-gray-600 mt-1">Kelola data pelanggan bengkel</p>
         </div>
     </div>
-    
+
     <div id="alert-container"></div>
-    
-    <!-- Search -->
+
     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
         <form id="search-form" class="flex gap-4">
             <div class="flex-1">
@@ -37,8 +36,7 @@ require_once __DIR__ . '/includes/sidebar.php';
             </button>
         </form>
     </div>
-    
-    <!-- Customers Table -->
+
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
          <div class="overflow-x-auto">
             <table class="w-full" id="customers-table">
@@ -61,8 +59,7 @@ require_once __DIR__ . '/includes/sidebar.php';
                     </tr>
                 </tbody>
             </table>
-            
-             <!-- Empty State -->
+
             <div id="empty-state" class="hidden text-center py-16">
                 <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fas fa-users text-gray-400 text-3xl"></i>
@@ -70,14 +67,12 @@ require_once __DIR__ . '/includes/sidebar.php';
                 <h3 class="text-lg font-medium text-gray-900 mb-1">Tidak ada pelanggan</h3>
                 <p class="text-gray-500">Belum ada pelanggan yang sesuai dengan pencarian</p>
             </div>
-            
-            <!-- Pagination -->
+
             <div id="pagination-container" class="px-6 py-4 border-t border-gray-100 flex items-center justify-between hidden">
                 <p class="text-sm text-gray-600" id="pagination-info">
                     Menampilkan 0 - 0 dari 0 pelanggan
                 </p>
                 <div class="flex items-center gap-2" id="pagination-buttons">
-                    <!-- Buttons injected via JS -->
                 </div>
             </div>
          </div>
@@ -123,14 +118,12 @@ async function fetchCustomers() {
     const table = document.getElementById('customers-table');
     const paginationContainer = document.getElementById('pagination-container');
 
-    // Loading
     tableBody.innerHTML = `<tr><td colspan="6" class="text-center py-16 text-gray-500"><i class="fas fa-spinner fa-spin text-4xl mb-3"></i><p>Memuat data...</p></td></tr>`;
 
     const params = new URLSearchParams({
         page: currentPage,
         search: currentSearch
     });
-    // Remove if empty
     if(!currentSearch) params.delete('search');
 
     window.history.replaceState({}, '', `${window.location.pathname}?${params}`);
@@ -175,8 +168,8 @@ async function fetchCustomers() {
                             </div>
                         </td>
                         <td class="px-6 py-4">
-                            ${customer.status === 'aktif' ? 
-                                `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Aktif</span>` : 
+                            ${customer.status === 'aktif' ?
+                                `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800"><i class="fas fa-check-circle mr-1"></i>Aktif</span>` :
                                 `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800"><i class="fas fa-ban mr-1"></i>Diblokir</span>`
                             }
                         </td>
@@ -185,7 +178,7 @@ async function fetchCustomers() {
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2">
-                                <a href="detail-customer.php?id=${customer.id}" 
+                                <a href="detail-customer.php?id=${customer.id}"
                                    class="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                                    title="Lihat Detail">
                                     <i class="fas fa-eye"></i>
@@ -207,7 +200,7 @@ async function fetchCustomers() {
                         </td>
                     </tr>
                 `).join('');
-                
+
                 renderPagination(pagination);
             }
         } else {
@@ -222,7 +215,7 @@ async function fetchCustomers() {
 async function updateStatus(id, status) {
     const action = status === 'aktif' ? 'mengaktifkan' : 'memblokir';
     if (!confirm(`Yakin ingin ${action} pelanggan ini?`)) return;
-    
+
     try {
         const response = await fetch(`${CONFIG.API_BASE_URL}/customers/${id}`, {
             method: 'PUT',
@@ -233,7 +226,7 @@ async function updateStatus(id, status) {
             body: JSON.stringify({ status: status })
         });
         const result = await response.json();
-        
+
         if (result.status === 'success') {
             showAlert('success', result.message);
             fetchCustomers();
@@ -249,8 +242,8 @@ async function updateStatus(id, status) {
 function renderPagination(pagination) {
     const { total, page, last_page, per_page } = pagination;
     const offset = (page - 1) * per_page;
-    
-    document.getElementById('pagination-info').innerText = 
+
+    document.getElementById('pagination-info').innerText =
         `Menampilkan ${Math.min(offset + 1, total)} - ${Math.min(offset + per_page, total)} dari ${total} pelanggan`;
 
     const buttonsContainer = document.getElementById('pagination-buttons');
@@ -308,14 +301,14 @@ function showAlert(type, message) {
     const container = document.getElementById('alert-container');
     const color = type === 'success' ? 'green' : 'red';
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    
+
     container.innerHTML = `
         <div class="bg-${color}-50 border-l-4 border-${color}-500 text-${color}-700 p-4 rounded-lg mb-4 flex items-center shadow-sm animate-fade-in-down">
             <i class="fas fa-${icon} mr-3"></i>
             <p>${message}</p>
         </div>
     `;
-    
+
     setTimeout(() => {
         container.innerHTML = '';
     }, 3000);

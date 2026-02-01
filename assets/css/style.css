@@ -1,13 +1,11 @@
-/* Custom CSS for Bengkel Booking System */
 
-/* Smooth transitions */
+
 * {
     transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -27,7 +25,6 @@
     background: #94a3b8;
 }
 
-/* Status badges */
 .status-badge {
     display: inline-flex;
     align-items: center;
@@ -37,7 +34,6 @@
     font-weight: 500;
 }
 
-/* Card hover effects */
 .card-hover {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -47,7 +43,6 @@
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
-/* Gradient backgrounds */
 .gradient-primary {
     background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
 }
@@ -64,14 +59,12 @@
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
 }
 
-/* Glass morphism effect */
 .glass {
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Pulse animation for indicators */
 @keyframes pulse-ring {
     0% {
         transform: scale(0.8);
@@ -97,7 +90,6 @@
     opacity: 0.3;
 }
 
-/* Loading skeleton */
 .skeleton {
     background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 200% 100%;
@@ -113,35 +105,31 @@
     }
 }
 
-/* Form focus styles */
 input:focus, select:focus, textarea:focus {
     outline: none;
     ring: 2px;
     ring-color: #0ea5e9;
 }
 
-/* Print styles */
 @media print {
     .no-print {
         display: none !important;
     }
-    
+
     body {
         background: white !important;
     }
-    
+
     .print-break {
         page-break-before: always;
     }
 }
 
-/* Responsive table */
 .table-responsive {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
 
-/* Custom checkbox */
 .custom-checkbox {
     appearance: none;
     width: 1.25rem;
@@ -167,7 +155,6 @@ input:focus, select:focus, textarea:focus {
     transform: translate(-50%, -50%);
 }
 
-/* Timeline styles */
 .timeline-item {
     position: relative;
     padding-left: 2rem;
